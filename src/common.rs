@@ -2516,6 +2516,12 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // Lardhost Remote: built-in self-hosted server (remote.lardhost.ca)
+    {
+        let mut o = config::OVERWRITE_SETTINGS.write().unwrap();
+        o.insert("custom-rendezvous-server".to_owned(), "remote.lardhost.ca".to_owned());
+        o.insert("key".to_owned(), "GBfEDhMEiZYKVfMSh7Xj5gnSGNPZDf8OgQAZW9X2FVY=".to_owned());
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
