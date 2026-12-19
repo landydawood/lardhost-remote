@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Lardhost Remote - Devices</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #1e293b}
+h1{margin:0;font-size:22px}h1 span{color:#38bdf8}.stats{color:#94a3b8;font-size:14px}.stats b{color:#e2e8f0}
+.wrap{display:flex;min-height:calc(100vh - 120px)}
+aside{width:250px;flex:none;border-right:1px solid #1e293b;padding:14px 10px}
+aside h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin:6px 10px 8px}
+.g{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:#cbd5e1}
+.g:hover{background:#1e293b}.g.act{background:#1e3a5f;color:#fff}.g .c{width:10px;height:10px;border-radius:3px;flex:none}
+.g .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g .k{font-size:12px;color:#94a3b8}.g .k b{color:#22c55e;font-weight:600}
+.g .e{visibility:hidden;border:0;background:none;color:#94a3b8;cursor:pointer;font-size:14px;padding:0 2px}.g:hover .e{visibility:visible}
+.newg{margin:10px;width:calc(100% - 20px)}
+.content{flex:1;min-width:0}
+.bar{display:flex;gap:10px;padding:14px 22px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:#1e293b;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit}
+input[type=search]{flex:1;min-width:200px}
+.bulk{display:none;gap:8px;align-items:center;background:#1e3a5f;border:1px solid #2563eb;border-radius:10px;padding:8px 12px;margin:0 22px 10px;flex-wrap:wrap;font-size:14px}
+.bulk.show{display:flex}
+main{padding:0 22px 30px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:#94a3b8;font-weight:600;padding:10px 8px;border-bottom:1px solid #334155;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #1e293b;vertical-align:middle}tr:hover td{background:#131c31}tr.sel td{background:#172554}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#475569}.on{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.name{font-weight:600}.sub{color:#94a3b8;font-size:12px}.id{font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:.5px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;margin-top:3px;font-weight:600;color:#0f172a}
+.btn{display:inline-block;background:#0ea5e9;color:#fff;border:0;border-radius:7px;padding:7px 11px;font-size:13px;cursor:pointer;text-decoration:none;margin:2px;font-family:inherit}
+.btn.alt{background:#334155}.btn.red{background:#7f1d1d}.empty{color:#94a3b8;padding:40px;text-align:center}
+input[type=checkbox]{width:16px;height:16px;accent-color:#0ea5e9;cursor:pointer}
+dialog{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:12px;width:min(440px,92vw)}dialog label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 4px}
+dialog input:not([type=color]),dialog textarea,dialog select{width:100%;background:#0f172a}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.sw{width:28px;height:28px;border-radius:7px;cursor:pointer;border:2px solid transparent}.sw.act{border-color:#fff}
+footer{color:#64748b;font-size:12px;text-align:center;padding:20px}
+@media(max-width:860px){.wrap{display:block}aside{width:auto;border-right:0;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:4px}aside h3{width:100%}.g .e{visibility:visible}.newg{width:auto}.hide-m{display:none}}
+</style></head><body>
+<header><h1>Lardhost <span>Remote</span> &middot; Devices</h1><div class="stats" id="stats"></div></header>
+<div class="wrap">
+<aside id="side"></aside>
+<div class="content">
+<div class="bar"><input type="search" id="q" placeholder="Search name, ID, user, IP, note..."><select id="f"><option value="all">All statuses</option><option value="on">Online</option><option value="off">Offline</option></select></div>
+<div class="bulk" id="bulk"><b id="selN">0</b> selected &middot; Move to <select id="bulkG"></select><button class="btn" id="bulkGo">Move</button><button class="btn alt" id="bulkClr">Clear</button></div>
+<main><table><thead><tr><th><input type="checkbox" id="all" title="Select all"></th><th>Status</th><th>Device</th><th>ID</th><th class="hide-m">System</th><th>Password</th><th class="hide-m">Last seen</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="empty" id="empty" hidden></div></main>
+</div></div>
+
+<dialog id="dlg"><form method="dialog"><h3 style="margin:0 0 6px">Edit device <span id="dId" class="id"></span></h3>
+<label>Name (shown in the list)</label><input id="dAlias" maxlength="80">
+<label>Group</label><select id="dGroup"></select>
+<label>Note</label><textarea id="dNote" rows="3" maxlength="500"></textarea>
+<div style="margin-top:14px;text-align:right"><button class="btn alt" value="cancel">Cancel</button> <button class="btn" value="save">Save</button></div></form></dialog>
+
+<dialog id="gdlg"><form method="dialog"><h3 style="margin:0 0 6px" id="gTitle">New group</h3>
+<label>Group name</label><input id="gName" maxlength="60" placeholder="e.g. Maestro Pizza">
+<label>Colour</label><div class="swatches" id="gSw"></div>
+<div style="margin-top:16px;display:flex;justify-content:space-between;gap:8px"><button class="btn red" value="delete" id="gDel">Delete group</button><span><button class="btn alt" value="cancel">Cancel</button> <button class="btn" value="save">Save</button></span></div></form></dialog>
+
+<footer>Design &amp; development &middot; Landy Dawood &middot; lardhost.ca</footer>
+<script>
+var data=[],groups=[],cur='all',sel={},editing=null,gEditing=null,gColor='#38bdf8';
+var COLORS=['#38bdf8','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#eab308','#f97316','#94a3b8'];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ago(t,n){if(!t)return'never';var d=n-t;if(d<60)return'just now';if(d<3600)return Math.floor(d/60)+' min ago';if(d<86400)return Math.floor(d/3600)+' h ago';return Math.floor(d/86400)+' days ago'}
+function shortOs(s){s=String(s||'');return s.length>40?s.slice(0,40)+'...':s}
+function grp(id){for(var i=0;i<groups.length;i++)if(groups[i].gid===id)return groups[i];return null}
+function post(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json','X-Lardhost':'1'},body:JSON.stringify(b||{}),credentials:'same-origin'})}
+function load(){fetch('/_admin/devices.json',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){data=j.devices;groups=j.groups||[];window._now=j.now;
+if(cur!=='all'&&cur!=='none'&&!grp(cur))cur='all';draw()}).catch(function(){})}
+function groupOptions(selEl,val){var h='<option value="0">No group</option>';groups.forEach(function(g){h+='<option value="'+g.gid+'">'+esc(g.name)+'</option>'});selEl.innerHTML=h;selEl.value=String(val||0)}
+function drawSide(){var cnt={all:[0,0],none:[0,0]};groups.forEach(function(g){cnt[g.gid]=[0,0]});
+data.forEach(function(d){var k=d.group_id||'none';cnt.all[0]++;if(d.online)cnt.all[1]++;if(!cnt[k])cnt[k]=[0,0];cnt[k][0]++;if(d.online)cnt[k][1]++});
+function row(key,name,color,editable){var c=cnt[key]||[0,0];return '<div class="g'+(String(cur)===String(key)?' act':'')+'" data-g="'+key+'"><span class="c" style="background:'+color+'"></span><span class="n">'+esc(name)+'</span><span class="k"><b>'+c[1]+'</b>/'+c[0]+'</span>'+(editable?'<button class="e" data-ge="'+key+'" title="Edit group">&#9998;</button>':'')+'</div>'}
+var h='<h3>Groups</h3>'+row('all','All devices','#64748b')+row('none','No group','#334155');
+groups.forEach(function(g){h+=row(g.gid,g.name,g.color,true)});
+h+='<button class="btn alt newg" id="newg">+ New group</button>';$('side').innerHTML=h}
+function visible(){var q=$('q').value.toLowerCase(),f=$('f').value;
+return data.filter(function(d){if(cur==='none'&&d.group_id)return false;if(cur!=='all'&&cur!=='none'&&d.group_id!==cur)return false;
+if(f==='on'&&!d.online)return false;if(f==='off'&&d.online)return false;if(!q)return true;var g=grp(d.group_id);
+return [d.alias,d.hostname,d.id,d.username,d.ip,d.note,d.os,g?g.name:''].join(' ').toLowerCase().indexOf(q)>=0})
+.sort(function(a,b){return (b.online-a.online)||((b.last_seen||0)-(a.last_seen||0))})}
+function draw(){var n=window._now||0,h='',on=0;data.forEach(function(d){if(d.online)on++});
+$('stats').innerHTML='<b>'+on+'</b> online &middot; <b>'+data.length+'</b> total &middot; <b>'+groups.length+'</b> groups';
+drawSide();var list=visible();
+list.forEach(function(d){var name=d.alias||d.hostname||'(unnamed)',g=grp(d.group_id);
+h+='<tr class="'+(sel[d.id]?'sel':'')+'"><td><input type="checkbox" data-sel="'+esc(d.id)+'"'+(sel[d.id]?' checked':'')+'></td>'+
+'<td style="white-space:nowrap"><span class="dot'+(d.online?' on':'')+'"></span>'+(d.online?(d.conns?'In session':'Online'):'Offline')+'</td>'+
+'<td><div class="name">'+esc(name)+'</div><div class="sub">'+esc(d.username?('User: '+d.username):'')+(d.note?' &middot; '+esc(d.note):'')+'</div>'+
+(g?'<span class="tag" style="background:'+g.color+'">'+esc(g.name)+'</span>':'')+'</td>'+
+'<td class="id">'+esc(d.id)+'</td><td class="hide-m"><div>'+esc(shortOs(d.os))+'</div><div class="sub">'+(d.version?'v'+esc(d.version)+' &middot; ':'')+esc(d.ip)+'</div></td>'+
+'<td style="white-space:nowrap">'+(d.password?('<span class="pw" data-pwv="'+esc(d.password)+'">\u2022\u2022\u2022\u2022\u2022\u2022</span> <button class="btn alt" data-pwshow="1" title="Show/hide">\uD83D\uDC41</button><button class="btn alt" data-pwcopy="'+esc(d.password)+'">Copy</button>'):'<span class="sub">\u2014</span>')+'</td>'+
+'<td class="hide-m">'+ago(d.last_seen,n)+'</td><td style="white-space:nowrap">'+
+'<a class="btn" href="rustdesk://'+encodeURIComponent(d.id)+'">Connect</a>'+
+'<button class="btn alt" data-web="'+esc(d.id)+'">Web</button>'+
+'<button class="btn alt" data-edit="'+esc(d.id)+'">Edit</button>'+
+'<button class="btn red" data-del="'+esc(d.id)+'">Remove</button></td></tr>'});
+$('rows').innerHTML=h;
+var em=$('empty');em.hidden=list.length>0;
+em.innerHTML=data.length?'No devices here.':'No devices yet. Install the Lardhost Remote app on a computer and press <b>Install</b> inside it.';
+var ids=Object.keys(sel);$('selN').textContent=ids.length;$('bulk').classList.toggle('show',ids.length>0);
+$('all').checked=list.length>0&&list.every(function(d){return sel[d.id]});
+var bg=$('bulkG'),bv=bg.value;groupOptions(bg,bv||0)}
+function openGroup(g){gEditing=g?g.gid:null;$('gTitle').textContent=g?'Edit group':'New group';$('gName').value=g?g.name:'';$('gDel').style.visibility=g?'visible':'hidden';
+gColor=g?g.color:COLORS[groups.length%COLORS.length];drawSw();$('gdlg').showModal();$('gName').focus()}
+function drawSw(){$('gSw').innerHTML=COLORS.map(function(c){return '<span class="sw'+(c===gColor?' act':'')+'" data-sw="'+c+'" style="background:'+c+'"></span>'}).join('')}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-g],[data-ge],[data-sw],[data-web],[data-edit],[data-del],[data-pwshow],[data-pwcopy],#newg');if(!t)return;
+if(t.dataset.pwcopy){navigator.clipboard&&navigator.clipboard.writeText(t.dataset.pwcopy);var o=t.textContent;t.textContent='Copied';setTimeout(function(){t.textContent=o},1500);return}
+if(t.dataset.pwshow){var sp=t.parentNode.querySelector('.pw');if(sp){var shown=sp.dataset.on==='1';sp.textContent=shown?'\u2022\u2022\u2022\u2022\u2022\u2022':sp.dataset.pwv;sp.dataset.on=shown?'':'1'}return}
+if(t.dataset.ge){e.stopPropagation();openGroup(grp(+t.dataset.ge));return}
+if(t.dataset.g){var v=t.dataset.g;cur=(v==='all'||v==='none')?v:+v;sel={};draw();return}
+if(t.id==='newg'){openGroup(null);return}
+if(t.dataset.sw){gColor=t.dataset.sw;drawSw();return}
+if(t.dataset.web){navigator.clipboard&&navigator.clipboard.writeText(t.dataset.web);window.open('https://rustdesk.com/web/','_blank','noopener');t.textContent='ID copied';setTimeout(function(){t.textContent='Web'},2000)}
+if(t.dataset.edit){var d=data.find(function(x){return x.id===t.dataset.edit});editing=d.id;$('dId').textContent=d.id;$('dAlias').value=d.alias||'';$('dNote').value=d.note||'';groupOptions($('dGroup'),d.group_id);$('dlg').showModal()}
+if(t.dataset.del){if(confirm('Remove device '+t.dataset.del+' from the list? (It comes back if it connects again.)'))post('/_admin/devices/'+encodeURIComponent(t.dataset.del)+'/delete').then(load)}});
+document.addEventListener('change',function(e){var t=e.target;
+if(t.dataset.sel){if(t.checked)sel[t.dataset.sel]=1;else delete sel[t.dataset.sel];draw()}
+if(t.id==='all'){visible().forEach(function(d){if(t.checked)sel[d.id]=1;else delete sel[d.id]});draw()}});
+$('bulkGo').addEventListener('click',function(){var ids=Object.keys(sel);if(!ids.length)return;post('/_admin/devices/move',{ids:ids,group_id:+$('bulkG').value}).then(function(){sel={};load()})});
+$('bulkClr').addEventListener('click',function(){sel={};draw()});
+$('dlg').addEventListener('close',function(){if(this.returnValue==='save'&&editing)post('/_admin/devices/'+encodeURIComponent(editing)+'/save',{alias:$('dAlias').value,note:$('dNote').value,group_id:+$('dGroup').value}).then(load);editing=null});
+$('gdlg').addEventListener('close',function(){var rv=this.returnValue;
+if(rv==='save'&&$('gName').value.trim()){post(gEditing?'/_admin/groups/'+gEditing+'/save':'/_admin/groups/create',{name:$('gName').value,color:gColor}).then(load)}
+if(rv==='delete'&&gEditing&&confirm('Delete this group? Its devices stay, with no group.')){post('/_admin/groups/'+gEditing+'/delete').then(function(){cur='all';load()})}
+gEditing=null});
+$('q').addEventListener('input',draw);$('f').addEventListener('change',draw);
+load();setInterval(load,10000);
+</script></body></html>
