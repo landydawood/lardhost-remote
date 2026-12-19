@@ -2521,6 +2521,7 @@ pub fn load_custom_client() {
         let mut o = config::OVERWRITE_SETTINGS.write().unwrap();
         o.insert("custom-rendezvous-server".to_owned(), "remote.lardhost.ca".to_owned());
         o.insert("key".to_owned(), "GBfEDhMEiZYKVfMSh7Xj5gnSGNPZDf8OgQAZW9X2FVY=".to_owned());
+        o.insert("api-server".to_owned(), "https://remote.lardhost.ca".to_owned());
     }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
